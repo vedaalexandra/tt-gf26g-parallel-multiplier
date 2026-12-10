@@ -36,6 +36,34 @@ module vedaalexandra_mul_adder4 (
   assign cout = c[4];
 endmodule
 
+// Hex digit to 7-segment decoder for the Tiny Tapeout demo board.
+// seg = {g,f,e,d,c,b,a}, active high (uo_out[0]=a ... uo_out[6]=g, uo_out[7]=dp)
+module vedaalexandra_mul_hex_to_7seg (
+    input  wire [3:0] hex,
+    output reg  [6:0] seg
+);
+  always @(*) begin
+    case (hex)
+      4'h0: seg = 7'b0111111;
+      4'h1: seg = 7'b0000110;
+      4'h2: seg = 7'b1011011;
+      4'h3: seg = 7'b1001111;
+      4'h4: seg = 7'b1100110;
+      4'h5: seg = 7'b1101101;
+      4'h6: seg = 7'b1111101;
+      4'h7: seg = 7'b0000111;
+      4'h8: seg = 7'b1111111;
+      4'h9: seg = 7'b1101111;
+      4'hA: seg = 7'b1110111;
+      4'hB: seg = 7'b1111100;
+      4'hC: seg = 7'b0111001;
+      4'hD: seg = 7'b1011110;
+      4'hE: seg = 7'b1111001;
+      default: seg = 7'b1110001;  // F
+    endcase
+  end
+endmodule
+
 module tt_um_vedaalexandra_parallel_multiplier (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
@@ -69,9 +97,23 @@ module tt_um_vedaalexandra_parallel_multiplier (
 
   wire [7:0] product = {c3, s3, s2[0], s1[0], pp0[0]};
 
-  assign uo_out  = product;
-  assign uio_out = 8'b0;
-  assign uio_oe  = 8'b0;
+  // Digit select for the 7-segment display: each press of the board's CLOCK
+  // button toggles between the low digit (P3..P0) and the high digit (P7..P4).
+  // RESET returns to the low digit.
+  reg digit_sel;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) digit_sel <= 1'b0;
+    else        digit_sel <= ~digit_sel;
+  end
 
-  wire _unused = &{ena, clk, rst_n, uio_in, 1'b0};
+  wire [6:0] seg;
+  vedaalexandra_mul_hex_to_7seg dec (.hex(digit_sel ? product[7:4] : product[3:0]), .seg(seg));
+
+  // 7-segment display: selected hex digit, decimal point on = high digit
+  assign uo_out  = {digit_sel, seg};
+  // Raw binary product for the RP2350 / logic analyzer on uio[7:0]
+  assign uio_out = product;
+  assign uio_oe  = 8'b11111111;
+
+  wire _unused = &{ena, uio_in, 1'b0};
 endmodule
