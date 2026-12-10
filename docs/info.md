@@ -1,20 +1,21 @@
-<!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
-
 ## How it works
 
-Explain how your project works
+An array multiplier: 16 AND gates form the partial products A AND b[i], and three rows of
+4-bit parallel adders (12 full adders) add them, each row shifted one place. All partial
+products are formed at once, so the whole product is computed combinationally (in parallel).
+The 8-bit product P = A x B (0 to 225) appears on out0-out7.
+
+| Signal | Pins |
+|--------|------|
+| A (A3..A0) | in3..in0 |
+| B (B3..B0) | in7..in4 |
+| Result | see the pinout table |
 
 ## How to test
 
-Explain how to use your project
+Set A with switches in0-in3 and B with in4-in7, then read the outputs in binary
+(LEDs or a logic analyzer). Example: A = 1111 (15), B = 1111 (15): out7..out0 = 1110 0001 (225).
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+None. Uses the DIP switches on the Tiny Tapeout demo board; read the outputs as binary.
